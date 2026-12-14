@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>층간소음 프로젝션 맵핑</title>
+<meta name="claude:search" content="층간소음을 주제로 한 공간 프로젝션 맵핑 작품의 발표 슬라이드. 좌우 클릭이나 방향키로 넘기며 기획, 컨셉과 스토리, 제작 과정, 완성 영상 순서로 봅니다. 밝은 회색 카드 위에 따뜻한 창문 빛과 붉은 소음 색을 쓴 발표 자료입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#16171a; --mute:#8b8f95; --soft:#5f636a; --line:#d5d3cd;
+  --amber:#f2a93b; --teal:#3f8f98; --red:#e3342b; --navy:#1b2230;
+  --bg1:#eef3f3; --bg2:#f6f2ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#bfc3c3}
+body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(900px 600px at 6% 96%,#e8c9a3 0,transparent 60%),radial-gradient(900px 700px at 98% 2%,#a9c6c9 0,transparent 60%),linear-gradient(180deg,#c9cfcf,#cfcac2)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:50}
+
+/* slide = white rounded card */
+.slide{position:absolute;left:64px;top:56px;width:1792px;height:968px;background:#ecebe7;border:1px solid rgba(0,0,0,.04);border-radius:36px;
+  box-shadow:0 40px 90px -30px rgba(30,35,40,.35),0 2px 6px rgba(0,0,0,.05);overflow:hidden;
+  opacity:0;visibility:hidden;transform:translateY(40px) scale(.985);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s .9s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.slide.prev{transform:translateY(-40px) scale(.985)}
+
+/* top nav inside card */
+.nav{position:absolute;left:56px;right:56px;top:40px;height:44px;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:21px}
+.nav .brand{font-weight:700;letter-spacing:-.01em}
+.nav .brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:1px}
+.nav .mid{display:flex;gap:8px}
+.nav .mid span{padding:8px 16px;border-radius:99px;color:var(--soft);cursor:pointer;transition:background .25s,color .25s}
+.nav .mid span:hover{background:#e2e0da;color:var(--ink)}.nav .brand{cursor:pointer}
+.slide{cursor:e-resize}.slide.lhalf{cursor:w-resize}
+.nav .mid span.cur{background:#dcdad4;color:var(--ink);font-weight:600}
+.nav .pg{display:flex;gap:14px;align-items:center;color:var(--soft)}
+.nav .pg b{background:var(--ink);color:#fff;border-radius:99px;padding:9px 18px;font-weight:600;font-size:16px}
+.dark .nav{color:#fff}.dark .nav .mid span{color:#9aa1ab}.dark .nav .mid span:hover{background:rgba(255,255,255,.08);color:#fff}.dark .nav .mid span.cur{background:rgba(0,0,0,.12);color:#fff}.dark .nav .pg{color:#9aa1ab}.dark .nav .pg b{background:#fff;color:var(--ink)}
+
+/* type */
+.h-xl{font-weight:300;letter-spacing:-.045em;line-height:1.02}
+.h-l{font-size:76px;font-weight:300;letter-spacing:-.04em;line-height:1.1}
+.h-m{font-size:56px;font-weight:300;letter-spacing:-.035em;line-height:1.15}
+.g{color:#8e9298}
+.r{color:var(--red)}
+.kick{font-size:20px;font-weight:600;letter-spacing:.14em;color:var(--soft);text-transform:uppercase}
+.kick i{display:inline-block;width:26px;height:2px;background:currentColor;vertical-align:6px;margin-right:12px}
+.body{font-size:30px;line-height:1.55;color:#3b3f45}
+.small{font-size:24px;line-height:1.6;color:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:#dedcd6;font-size:19px;color:#3b3f45;font-weight:500}
+.pill .d{width:9px;height:9px;border-radius:50%}
+
+/* image cards */
+.ic{position:absolute;border-radius:22px;overflow:hidden;background:#222;box-shadow:0 24px 50px -18px rgba(20,25,35,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.ic img,.ic video{width:100%;height:100%;object-fit:cover;display:block}
+.ic:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 34px 60px -18px rgba(20,25,35,.5)}
+.ic .cap{position:absolute;left:14px;bottom:12px;color:#fff;font-size:19px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.float{animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -12px}}
+
+/* staggered entrance */
+.slide [data-in]{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.slide.on [data-in]{opacity:1;transform:none}
+
+/* dark panel */
+.panel{position:absolute;background:#17191e;border-radius:28px;overflow:hidden;color:#fff}
+
+/* tables */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--line);font-size:25px;line-height:1.45;vertical-align:top}
+th{font-size:19px;color:var(--soft);font-weight:600;letter-spacing:.06em}
+td:first-child{font-weight:700;white-space:nowrap;width:70px}
+.ap td{font-size:21px;padding:10px 14px}
+
+/* hint */
+#hint{position:absolute;right:84px;bottom:22px;font-size:14px;color:#6c7076;z-index:60;letter-spacing:.04em}
+#bar{position:absolute;left:64px;bottom:26px;height:3px;width:300px;background:rgba(0,0,0,.12);border-radius:3px;z-index:60;overflow:hidden}
+#bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .6s}
+.pj svg{display:block;width:220px;height:52px;margin-top:10px}.pjn{font-size:40px;font-weight:300;color:var(--red);margin-right:4px;vertical-align:-4px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 COVER -->
+<section class="slide cover" data-nav="">
+  <svg class="rip" viewBox="0 0 1792 968" aria-hidden="true"><circle cx="896" cy="848" r="60" style="--k:0"/><circle cx="896" cy="848" r="60" style="--k:1"/><circle cx="896" cy="848" r="60" style="--k:2"/><circle cx="896" cy="848" r="60" style="--k:3"/><circle cx="896" cy="848" r="60" style="--k:4"/><circle cx="896" cy="848" r="60" style="--k:5"/></svg>
+  <style>.cover .rip{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:36px;overflow:hidden}
+  .cover .rip circle{fill:none;stroke:#e3342b;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transform-origin:896px 848px;animation:rip 9s cubic-bezier(.2,.6,.4,1) infinite;animation-delay:calc(var(--k)*-1.5s)}
+  @keyframes rip{0%{transform:scale(1);opacity:0}8%{opacity:.22}100%{transform:scale(15);opacity:0}}
+  </style>
+  <div style="position:absolute;left:0;right:0;top:170px;text-align:center" data-in>
+    <span class="pill"><span class="d" style="background:var(--amber)"></span>공간 프로젝션 맵핑 기반 공익광고 <span class="d" style="background:var(--red)"></span></span>
+  </div>
+  <h1 class="h-xl" style="position:absolute;left:0;right:0;top:250px;text-align:center;font-size:118px" data-in>하나의 아파트,<br><span class="g">서로 다른 일상</span></h1>
+  <div class="team" data-in><b>뉴미디어표현기법</b><span>나지은 · 서영서 · 심효원 · 이지애 · 허웅현</span></div>
+  <div style="position:absolute;left:0;right:0;top:668px;text-align:center" class="small" data-in>층간소음 · 704호 모퉁이 벽면</div>
+  <style>.cover .team{position:absolute;left:0;right:0;top:552px;text-align:center}
+  .cover .team b{display:block;font-size:17px;font-weight:600;letter-spacing:.16em;color:var(--mute);margin-bottom:12px}
+  .cover .team span{font-size:28px;font-weight:500;letter-spacing:.02em;color:#2b2e33}
+  .meta{position:absolute;left:96px;right:96px;bottom:64px;display:flex;justify-content:space-between;font-size:22px;color:#3b3f45}
+  .meta b{display:block;font-size:16px;color:var(--mute);letter-spacing:.1em;margin-bottom:6px;font-weight:600}
+  .meta div:last-child{text-align:right}</style>
+  <div class="wave" data-in></div>
+  <style>
+  .wave{position:absolute;left:420px;right:420px;bottom:60px;height:120px;display:flex;align-items:center;gap:6px}
+  .wave i{flex:1;border-radius:3px;background:#c9c6bf;height:var(--h);animation:wv 2.4s ease-in-out infinite;animation-delay:var(--d)}
+  .wave i.hit{background:var(--red)}
+  @keyframes wv{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+  </style>
+</section>
+<!-- 2 TOC -->
+<section class="slide" data-nav="">
+  <div class="kick" style="position:absolute;left:120px;top:170px"><i></i>Contents</div>
+  <div style="position:absolute;left:120px;top:250px;width:1550px">
+    <div class="toc" data-in><span>01</span>기획<em>왜 만들었나</em></div>
+    <div class="toc" data-in><span>02</span>컨셉과 스토리<em>무엇을 만들었나</em></div>
+    <div class="toc" data-in><span>03</span>제작 과정<em>어떻게 만들었나</em></div>
+    <div class="toc" data-in><span>04</span>완성 영상<em>결과</em></div>
+  </div>
+  <style>.toc{display:flex;align-items:baseline;gap:34px;padding:34px 0;border-bottom:1px solid var(--line);font-size:54px;font-weight:300;letter-spacing:-.03em}
+  .toc span{font-size:24px;font-weight:600;color:var(--amber);width:44px}.toc em{margin-left:auto;font-style:normal;font-size:23px;color:var(--mute);letter-spacing:0}</style>
+</section>
+
+<!-- 3 개요 -->
+<section class="slide" data-nav="01">
+  <h2 class="h-m" style="position:absolute;left:96px;top:160px;width:1500px" data-in>
+    <span class="kick" style="font-size:18px;vertical-align:14px;margin-right:24px">01 · 작품 개요</span>층간소음으로 인한 이웃 간 갈등과<br><span class="g">상호 배려의 필요성</span>을 이야기합니다.
+  </h2>
+  <div style="position:absolute;left:96px;width:860px;top:400px;display:grid;grid-template-columns:1fr;gap:26px">
+    <div class="ov" data-in><b>형식</b><p>공간 프로젝션 맵핑 기반 공익광고</p></div>
+    <div class="ov" data-in><b>주제</b><p>층간소음으로 인한 이웃 간 갈등과 상호 배려의 필요성</p></div>
+    <div class="ov" data-in><b>의도</b><p>이웃 간 갈등을 시각적으로 표현</p></div>
+  </div>
+  <style>.ov b{display:block;font-size:20px;color:var(--soft);letter-spacing:.08em;margin-bottom:10px;font-weight:600}.ov p{font-size:29px;line-height:1.55;color:#3b3f45}.ov{border-top:1px solid var(--line);padding-top:20px}</style>
+  <svg class="fl" viewBox="0 0 720 420" data-in>
+    <g fill="none" stroke="#16171a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="60" y="20" width="600" height="380" rx="6"/>
+      <path d="M60 210h600" stroke-width="6"/>
+      <rect x="110" y="70" width="90" height="90"/><path d="M155 70v90M110 115h90"/>
+      <rect x="520" y="260" width="90" height="90"/><path d="M565 260v90M520 305h90"/>
+      <ellipse cx="350" cy="168" rx="11" ry="18"/><ellipse cx="350" cy="196" rx="8" ry="6"/>
+      <ellipse cx="390" cy="150" rx="11" ry="18"/><ellipse cx="390" cy="178" rx="8" ry="6"/>
+      <circle cx="330" cy="300" r="16"/><path d="M300 380c0-30 14-50 30-50s30 20 30 50"/>
+      <path d="M310 288c-6-6-6-18 0-24M350 288c6-6 6-18 0-24" opacity=".5"/>
+    </g>
+    <g fill="none" stroke="#e3342b" stroke-width="3" stroke-linecap="round">
+      <path d="M300 222q70 18 140 0" opacity=".9"/><path d="M280 238q90 26 180 0" opacity=".55"/><path d="M262 256q108 32 216 0" opacity=".3"/>
+    </g>
+    <circle cx="200" cy="230" r="0"/>
+  </svg>
+  <style>.fl{position:absolute;right:96px;top:400px;width:720px;height:420px}</style>
+</section>
+
+<!-- 4 기획 배경 -->
+<section class="slide" data-nav="01">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>01 · 기획 배경</div>
+  <h2 class="h-l" style="position:absolute;left:96px;top:205px;width:1500px" data-in>공동주택에서 반복적으로 발생하는 <span class="r" style="font-weight:400">층간소음</span></h2>
+  <p class="body" style="position:absolute;left:96px;top:320px;width:1400px" data-in>소음을 발생시키는 사람과 피해를 받는 사람의 입장이 서로 다를 수 있다.</p>
+  <div class="stats" style="position:absolute;left:96px;right:96px;top:420px;bottom:110px">
+    <div class="sx" data-in><svg class="si" viewBox="0 0 48 48"><path d="M14 6h8l3 9-5 3a24 24 0 0 0 10 10l3-5 9 3v8a4 4 0 0 1-4 4C20 38 10 28 10 10a4 4 0 0 1 4-4z"/><path d="M30 6a12 12 0 0 1 12 12M30 12a6 6 0 0 1 6 6"/></svg><div class="nm"><em data-n="102124" data-f="n">0</em><u>건</u></div><p>최근 3년(2023~2025)<br>층간소음 이웃사이센터 전화상담</p></div>
+    <div class="sx" data-in><svg class="si" viewBox="0 0 48 48"><ellipse cx="15" cy="15" rx="5" ry="8"/><ellipse cx="15" cy="29" rx="3.5" ry="3"/><ellipse cx="33" cy="21" rx="5" ry="8"/><ellipse cx="33" cy="35" rx="3.5" ry="3"/><path d="M4 44h40" opacity=".5"/><path d="M10 47c3-1 5-1 8 0M28 47c3-1 5-1 8 0" opacity=".35"/></svg><div class="nm"><em data-n="68.6" data-f="p">0</em><u>%</u></div><p>민원 원인 중<br>‘뛰거나 걷는 소리’</p></div>
+    <div class="sx hot" data-in><svg class="si" viewBox="0 0 48 48"><path d="M24 6v34M14 42h20M8 12h32"/><path d="M8 12l-5 12a6 6 0 0 0 10 0zM40 12l-5 12a6 6 0 0 0 10 0z"/></svg><div class="nm"><em data-n="8.8" data-f="p">0</em><u>%</u></div><p>분쟁조정 성립률<br>(148건 중 13건)</p></div>
+  </div>
+  <div class="src" data-in>출처: 한국환경공단 층간소음 이웃사이센터 자료 — 머니투데이방송 2026.9.28, 한국경제 2025.10.14 보도</div>
+  <style>
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .sx{background:#e2e0da;border-radius:26px;padding:40px 44px 36px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+  .sx em{font-style:normal;font-size:104px;font-weight:300;letter-spacing:-.04em;line-height:1}
+  .sx u{text-decoration:none;font-size:38px;font-weight:400;margin-left:6px;color:var(--soft)}
+  .sx p{margin-top:18px;font-size:25px;line-height:1.5;color:#3b3f45}
+  .sx.hot{background:var(--ink);color:#fff}.sx.hot u{color:#9aa0a8}.sx.hot p{color:#c7cbd1}.sx.hot em{color:var(--red)}
+  .sx:before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:2px solid rgba(227,52,43,.18);box-shadow:0 0 0 30px rgba(227,52,43,.05),0 0 0 60px rgba(227,52,43,.03)}
+  .src{position:absolute;left:96px;bottom:56px;font-size:17px;color:var(--mute)}
+  .si{position:absolute;left:40px;top:36px;width:92px;height:92px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sx.hot .si{stroke:var(--red)}
+  .nm{display:flex;align-items:baseline}
+  .sx .wv{position:absolute;right:44px;top:52px;display:flex;gap:5px;align-items:center;height:40px}.sx .wv i{width:4px;border-radius:2px;background:currentColor;opacity:.35}
+  </style>
+</section>
+<!-- 5 컨셉 -->
+<section class="slide" data-nav="02">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>02 · 컨셉</div>
+  <h2 class="h-l" style="position:absolute;left:96px;top:205px" data-in>공간 컨셉</h2>
+  <div style="position:absolute;left:96px;top:345px;width:1600px;display:flex;gap:60px">
+    <p class="body" data-in style="flex:1">강의실 벽면과 중앙 기둥을 하나의 아파트 외관처럼 재구성</p>
+    <p class="body" data-in style="flex:1">벽면과 기둥을 각각 아파트의 외벽과 창문으로 활용해 갈등을 입체적으로 표현</p>
+  </div>
+  <div class="steps" style="position:absolute;left:96px;right:96px;top:470px">
+    <div class="sp" data-in><div class="ln"><svg viewBox="0 0 300 300"><g fill="none" stroke="#16171a" stroke-width="3" stroke-linejoin="round"><rect x="70" y="30" width="160" height="250"/><path d="M50 280h200"/><rect x="90" y="50" width="32" height="28"/><rect x="134" y="50" width="32" height="28"/><rect x="178" y="50" width="32" height="28"/><rect x="90" y="94" width="32" height="28"/><rect x="134" y="94" width="32" height="28"/><rect x="178" y="94" width="32" height="28"/><rect x="90" y="138" width="32" height="28"/><rect x="134" y="138" width="32" height="28"/><rect x="178" y="138" width="32" height="28"/><rect x="90" y="182" width="32" height="28"/><rect x="134" y="182" width="32" height="28"/><rect x="178" y="182" width="32" height="28"/><rect x="90" y="226" width="32" height="28"/><rect x="134" y="226" width="32" height="28"/><rect x="178" y="226" width="32" height="28"/></g></svg></div><span>01</span><b>아파트 외관</b></div>
+    <i data-in>→</i>
+    <div class="sp" data-in><div class="ln"><svg viewBox="0 0 300 300"><g fill="none" stroke="#16171a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="40" y="40" width="220" height="220"/><path d="M40 210h220"/><path d="M150 40v40"/><path d="M128 80h44l-8 16h-28z"/><rect x="180" y="110" width="56" height="64"/><path d="M208 110v64"/><circle cx="100" cy="150" r="13"/><path d="M78 210c0-26 10-42 22-42s22 16 22 42"/></g><path d="M118 96l-26 50h96l-26-50z" fill="#f2a93b" opacity=".35"/></svg></div><span>02</span><b>각 세대의 실내</b></div>
+    <i data-in>→</i>
+    <div class="sp" data-in><div class="ln"><svg viewBox="0 0 300 300"><g fill="none" stroke="#16171a" stroke-width="3" stroke-linejoin="round"><rect x="70" y="30" width="160" height="250"/><path d="M50 280h200"/><rect x="90" y="50" width="32" height="28" fill="none"/><rect x="134" y="50" width="32" height="28" fill="#f2a93b"/><rect x="178" y="50" width="32" height="28" fill="none"/><rect x="90" y="94" width="32" height="28" fill="none"/><rect x="134" y="94" width="32" height="28" fill="none"/><rect x="178" y="94" width="32" height="28" fill="#f2a93b"/><rect x="90" y="138" width="32" height="28" fill="none"/><rect x="134" y="138" width="32" height="28" fill="#e3342b"/><rect x="178" y="138" width="32" height="28" fill="none"/><rect x="90" y="182" width="32" height="28" fill="#f2a93b"/><rect x="134" y="182" width="32" height="28" fill="none"/><rect x="178" y="182" width="32" height="28" fill="none"/><rect x="90" y="226" width="32" height="28" fill="none"/><rect x="134" y="226" width="32" height="28" fill="#f2a93b"/><rect x="178" y="226" width="32" height="28" fill="none"/></g></svg></div><span>03</span><b>다시 아파트 전체로 확장</b></div>
+  </div>
+  <style>.steps{display:flex;align-items:flex-start;gap:0}
+  .steps .sp{flex:1}.steps .sp .ln{height:330px;border-radius:22px;background:#e2e0da;display:flex;align-items:center;justify-content:center}.steps .sp .ln svg{height:270px;width:270px}
+  .steps .sp span{display:inline-block;margin-top:22px;font-size:16px;font-weight:700;color:var(--mute);margin-right:14px}
+  .steps .sp b{font-size:32px;font-weight:500;letter-spacing:-.02em}
+  .steps>i{font-style:normal;flex:none;width:80px;text-align:center;font-size:36px;color:var(--mute);margin-top:140px}</style>
+</section>
+
+<!-- 6 공간 -->
+<section class="slide" data-nav="02">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>02 · 공간</div>
+  <h2 class="h-l" style="position:absolute;left:96px;top:210px;width:560px" data-in>704호<br><span class="g">모퉁이 벽면</span></h2>
+  <div style="position:absolute;left:96px;top:390px;width:560px">
+    <div class="zl" data-z="1" data-in><b>중앙 기둥</b>아파트 외관, 세대의 출입문과 창문</div>
+    <div class="zl" data-z="0" data-in><b>양쪽 벽면</b>각 세대의 실내 공간</div>
+    <div class="zl" data-in><b>화면 규격</b>2048 × 1072 px</div>
+    <div class="zl pj" data-in><b>프로젝터</b><span class="pjn">3</span>대로 벽면 전체에 맵핑
+      <svg viewBox="0 0 300 70"><g fill="none" stroke="#16171a" stroke-width="2.2" stroke-linejoin="round"><rect x="14" y="30" width="56" height="26" rx="5"/><circle cx="56" cy="43" r="7"/><rect x="122" y="30" width="56" height="26" rx="5"/><circle cx="164" cy="43" r="7"/><rect x="230" y="30" width="56" height="26" rx="5"/><circle cx="272" cy="43" r="7"/></g><g fill="#f2a93b" opacity=".35"><path d="M56 36L20 0h72z"/><path d="M164 36L128 0h72z"/><path d="M272 36L236 0h72z"/></g></svg>
+    </div>
+  </div>
+  <div style="position:absolute;left:820px;top:140px;width:620px" data-in>
+    <div class="room"><img data-src="img/v2/room.jpg">
+      <svg viewBox="-10 -10 1816 1940" preserveAspectRatio="none">
+        <polygon class="zone" data-z="0" points="-10,100 866,402 876,1700 -10,1838"/>
+        <polygon class="zone" data-z="1" points="866,305 1099,222 1098,1690 876,1700"/>
+        <polygon class="zone" data-z="2" points="1099,222 1200,270 1200,1700 1098,1690"/>
+        <polygon class="zone" data-z="3" points="1200,270 1806,85 1806,1930 1200,1700"/>
+      </svg>
+    </div>
+    <div class="zbar">
+      <div data-z="0" style="flex:980"></div><div data-z="1" style="flex:238"></div><div data-z="2" style="flex:122"></div><div data-z="3" style="flex:708"></div>
+    </div>
+    <div class="zleg">
+      <div data-z="0"><b>980</b>왼쪽 벽</div>
+      <div data-z="1"><b>238</b>기둥 앞면</div>
+      <div data-z="2"><b>122</b>기둥 옆면</div>
+      <div data-z="3"><b>708</b>오른쪽 벽</div>
+    </div>
+  </div>
+  <style>
+  .zl{border-top:1px solid var(--line);padding:20px 0;font-size:28px;color:#3b3f45;transition:color .3s}.zl b{display:block;font-size:19px;color:var(--soft);letter-spacing:.06em;margin-bottom:6px}
+  .room{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px -18px rgba(20,25,35,.4)}.room img{width:100%;display:block}
+  .room svg{position:absolute;inset:0;width:100%;height:100%}
+  .zone{fill:rgba(255,255,255,0);stroke:rgba(227,52,43,.7);stroke-width:5;stroke-dasharray:18 12;cursor:pointer;transition:fill .3s}
+  .zone.hot{fill:rgba(242,169,59,.4)}.zone[data-z="1"].hot,.zone[data-z="2"].hot{fill:rgba(227,52,43,.38)}
+  .zbar{display:flex;gap:4px;margin-top:16px;height:14px}
+  .zbar div{background:#cfccc5;border-radius:4px;transition:.3s;cursor:pointer}
+  .zbar div.hot{background:var(--red)}
+  .zleg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .zleg div{background:#dedcd6;border-radius:12px;padding:10px 12px;font-size:17px;color:var(--soft);cursor:pointer;transition:.3s}
+  .zleg b{display:block;font-size:28px;color:var(--ink);font-weight:500}
+  .zleg div.hot{background:var(--ink);color:#c7cbd1}.zleg div.hot b{color:#fff}
+  .zl.hot{color:var(--ink)}
+  </style>
+</section>
+
+<!-- 7 스토리 흐름 -->
+<section class="slide" data-nav="02">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>02 · 스토리 흐름</div>
+  <h2 class="h-m" style="position:absolute;left:96px;top:205px" data-in>스토리 흐름 <span class="g">기 · 승 · 전 · 결</span></h2>
+  <div class="tc"><span class="ax">긴장도</span><svg viewBox="0 0 1600 252" preserveAspectRatio="none"><defs><linearGradient id="tcg" x1="0" x2="1"><stop offset="0" stop-color="#f2a93b"/><stop offset=".55" stop-color="#e05a2a"/><stop offset="1" stop-color="#e3342b"/></linearGradient><linearGradient id="tcf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e3342b" stop-opacity=".16"/><stop offset="1" stop-color="#e3342b" stop-opacity="0"/></linearGradient></defs><path d="M0,226 C31.2,222.3 87.8,215.7 187,204 C286.2,192.3 458.8,184.0 595,156 C731.2,128.0 867.8,51.7 1004,36 C1140.2,20.3 1312.7,58.0 1412,62 C1511.3,66.0 1568.7,60.3 1600,60 L1600,252 L0,252 Z" fill="url(#tcf)" class="ar"/><path d="M0,226 C31.2,222.3 87.8,215.7 187,204 C286.2,192.3 458.8,184.0 595,156 C731.2,128.0 867.8,51.7 1004,36 C1140.2,20.3 1312.7,58.0 1412,62 C1511.3,66.0 1568.7,60.3 1600,60" fill="none" stroke="url(#tcg)" stroke-width="5" stroke-linecap="round" class="ln" pathLength="1"/><line x1="187" y1="216" x2="187" y2="252" class="dl" style="--i:0"/><circle cx="187" cy="204" r="11" fill="var(--amber)" class="dt" style="--i:0"/><circle cx="187" cy="204" r="22" fill="var(--amber)" opacity=".16" class="dt" style="--i:0"/><text x="207" y="184" class="tl" fill="var(--amber)" style="--i:0">평온</text><line x1="595" y1="168" x2="595" y2="252" class="dl" style="--i:1"/><circle cx="595" cy="156" r="11" fill="#e88a2c" class="dt" style="--i:1"/><circle cx="595" cy="156" r="22" fill="#e88a2c" opacity=".16" class="dt" style="--i:1"/><text x="615" y="136" class="tl" fill="#e88a2c" style="--i:1">긴장</text><line x1="1004" y1="48" x2="1004" y2="252" class="dl" style="--i:2"/><circle cx="1004" cy="36" r="11" fill="#e05a2a" class="dt" style="--i:2"/><circle cx="1004" cy="36" r="22" fill="#e05a2a" opacity=".16" class="dt" style="--i:2"/><text x="1024" y="16" class="tl" fill="#e05a2a" style="--i:2">절정</text><line x1="1412" y1="74" x2="1412" y2="252" class="dl" style="--i:3"/><circle cx="1412" cy="62" r="11" fill="var(--red)" class="dt" style="--i:3"/><circle cx="1412" cy="62" r="22" fill="var(--red)" opacity=".16" class="dt" style="--i:3"/><text x="1432" y="42" class="tl" fill="var(--red)" style="--i:3">확장</text></svg></div>
+  <div style="position:absolute;left:96px;right:96px;top:600px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px">
+    <div class="st" data-in style="--c:var(--amber)"><em>기</em><b>평화로운 일상</b><p>아파트 외관 · 따뜻한 분위기</p></div>
+    <div class="st" data-in style="--c:#e88a2c"><em>승</em><b>소음의 발생과 갈등의 시작</b><p>좌우 벽면 교차 · 시간의 흐름</p></div>
+    <div class="st" data-in style="--c:#e05a2a"><em>전</em><b>갈등의 심화와 절정</b><p>화면 방향 전환 · 인물의 크기 변화 · 세대 간 대립</p></div>
+    <div class="st" data-in style="--c:var(--red)"><em>결</em><b>시선의 확장과 메시지 전달</b><p>아파트 전체 조망 · 붉게 켜지는 창문</p></div>
+  </div>
+  <style>.st em{font-style:normal;display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:20px;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%}
+  .st b{display:block;font-size:34px;font-weight:500;letter-spacing:-.02em;margin:18px 0 10px}.st p{font-size:26px;color:var(--soft);line-height:1.5}
+  .st{border-top:3px solid var(--c);padding-top:24px}
+  .st b{margin-top:16px}
+  .tc{position:absolute;left:96px;right:96px;top:330px;height:252px}.tc svg{display:block;width:100%;height:100%;overflow:visible}
+  .tc .ax{position:absolute;left:0;top:-6px;font-size:16px;font-weight:600;letter-spacing:.12em;color:var(--mute)}
+  .tc .dl{stroke:var(--line);stroke-width:2;stroke-dasharray:4 6}
+  .tc .tl{font-size:22px;font-weight:600;letter-spacing:.04em}
+  .tc .ln{stroke-dasharray:1;stroke-dashoffset:1}.tc .ar,.tc .dt,.tc .tl,.tc .dl{opacity:0}
+  .slide.on .tc .ln{animation:tcd 1.6s cubic-bezier(.5,0,.2,1) .3s forwards}
+  .slide.on .tc .ar{animation:tcf .8s ease 1.4s forwards}
+  .slide.on .tc .dt,.slide.on .tc .tl,.slide.on .tc .dl{animation:tcf .4s ease calc(.6s + var(--i)*.35s) forwards}
+  .tc .dt[opacity]{}.slide.on .tc circle[opacity]{animation-name:tch}
+  @keyframes tcd{to{stroke-dashoffset:0}}@keyframes tcf{to{opacity:1}}@keyframes tch{to{opacity:.16}}</style>
+</section>
+
+<!-- 8 스토리보드 -->
+<section class="slide" data-nav="02">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>02 · 스토리보드</div>
+  <h2 class="h-m" style="position:absolute;left:96px;top:205px" data-in>스토리보드</h2>
+  <div class="legend" style="position:absolute;right:96px;top:225px" data-in>
+    <span style="--c:var(--amber)">기 #1~3</span><span style="--c:#e88a2c">승 #4~6</span><span style="--c:#e05a2a">전 #7~12</span><span style="--c:var(--red)">결 #13~16</span>
+  </div>
+  <div class="sbg" style="position:absolute;left:96px;right:96px;top:310px"></div>
+  <style>.legend span{margin-left:26px;font-size:21px;color:var(--soft)}.legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+  .sbg{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+  .sbg figure{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:transform .4s,box-shadow .4s}
+  .sbg figure:hover{transform:translateY(-6px) scale(1.06);box-shadow:0 20px 40px -14px rgba(0,0,0,.3);z-index:2}
+  .sbg img{width:100%;display:block;aspect-ratio:1.43;object-fit:cover;}
+  .sbg figcaption{position:absolute;left:8px;top:8px;font-size:16px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:3px 9px}</style>
+</section>
+
+<!-- 9 SCENE 01·02 -->
+<section class="slide" data-nav="02">
+  <div style="position:absolute;left:96px;top:140px;width:640px">
+    <div class="sc" data-in><span class="tag" style="background:var(--amber)">SCENE 01 · 기</span><h3>평화로운 일상</h3><small>CUT 01~03</small>
+      <ul><li>기둥에 아파트 외관, 현관으로 들어가는 인물과 함께 카메라가 위로 이동</li><li>창문에 불이 하나둘 켜지고 주민들의 실루엣이 드러남</li></ul></div>
+    <div class="sc" data-in><span class="tag" style="background:#e88a2c">SCENE 02 · 승</span><h3>소음의 발생과 갈등의 시작</h3><small>CUT 04~06</small>
+      <ul><li>좌우 벽면을 번갈아 보여주며 두 세대의 일상을 교차</li><li>소음이 날 때마다 파동 효과로 소리를 시각화</li><li>윗층 인물이 점차 커지고, 아랫층은 점점 민감해짐</li></ul></div>
+  </div>
+  <div class="panel car" style="left:780px;top:150px;right:0;bottom:0;border-radius:28px 0 0 0" data-in><div class="ab pv">‹</div><div class="ab nx">›</div>
+    <div class="track"></div>
+    <div class="ctl"><span class="ct"></span><span class="dots"></span></div>
+  </div>
+</section>
+
+<!-- 10 SCENE 03·04 -->
+<section class="slide" data-nav="02">
+  <div style="position:absolute;left:96px;top:140px;width:640px">
+    <div class="sc" data-in><span class="tag" style="background:#e05a2a">SCENE 03 · 전</span><h3>갈등의 심화와 절정</h3><small>CUT 07~12</small>
+      <ul><li>윗층 인물이 거대해지고, 아랫층 화면은 거꾸로 뒤집혀 두 세대가 가까워짐</li><li>아랫층 인물이 문을 열고 나가 두 세대가 마주함</li><li>문 앞에 쌓인 메모지를 무시하고 문을 세게 닫음 → 메모지가 떨어지고 조명이 흔들림</li></ul></div>
+    <div class="sc" data-in><span class="tag" style="background:var(--red)">SCENE 04 · 결</span><h3>시선의 확장과 메시지 전달</h3><small>CUT 13~16</small>
+      <ul><li>창문 하나에 붉은빛과 실루엣</li><li>줌아웃되며 주변 창문들이 불규칙하게 하나씩 붉게 켜짐</li><li>아파트 전체가 보이는 순간 잠시 정지하며 메시지 전달</li></ul></div>
+  </div>
+  <div class="panel car" style="left:780px;top:150px;right:0;bottom:0;border-radius:28px 0 0 0" data-in><div class="ab pv">‹</div><div class="ab nx">›</div>
+    <div class="track"></div>
+    <div class="ctl"><span class="ct"></span><span class="dots"></span></div>
+  </div>
+  <style>
+  .sc{margin-bottom:34px}.sc .tag{display:inline-block;color:#fff;font-size:15px;font-weight:700;letter-spacing:.08em;padding:7px 14px;border-radius:99px}
+  .sc h3{font-size:46px;font-weight:400;letter-spacing:-.03em;margin:16px 0 4px}.sc small{font-size:19px;color:var(--mute);letter-spacing:.06em}
+  .sc ul{margin-top:14px;list-style:none}.sc li{font-size:25px;line-height:1.55;color:#3b3f45;padding-left:20px;position:relative;margin-bottom:6px}
+  .sc li:before{content:"";position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:50%;background:#aeb1b6}
+  .car .track{position:absolute;left:60px;top:110px;right:0;height:470px;display:flex;gap:22px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .car .ic{position:relative;flex:none;width:880px;height:461px;cursor:pointer;opacity:.55;transition:opacity .5s,transform .5s,width .6s}
+  .car .ic.cur{opacity:1}
+  .car .ctl{position:absolute;left:60px;right:60px;bottom:48px;display:flex;justify-content:space-between;align-items:center}
+  .car .ct{font-size:30px;font-weight:300}.car .ct small{font-size:16px;color:#7d8590;margin-left:12px}
+  .car .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4b515a;margin-left:8px;transition:.3s;cursor:pointer}.car .dots i.cur{background:#fff;width:26px;border-radius:5px}
+.car .ab{position:absolute;top:310px;width:64px;height:64px;margin-top:-32px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;transition:background .2s;user-select:none}
+.car .ab:hover{background:rgba(255,255,255,.3)}.car .pv{left:28px}.car .nx{right:28px}
+  </style>
+</section>
+
+<!-- 11 무드보드 -->
+<section class="slide" data-nav="02">
+  <div class="mbl">
+    <div class="kick" data-in><i></i>02 · 무드보드</div>
+    <h2 class="h-m" data-in>무드보드</h2>
+    <div class="sw" data-in><i style="background:#f2a93b"></i><i style="background:#e88a2c"></i><i style="background:#1b2230"></i><i style="background:#3f8f98"></i><i style="background:#e3342b"></i></div>
+    <div class="mbz">
+      <div class="zl" data-in><b>색감</b>따뜻한 오렌지·앰버 ↔ 차가운 네이비·블루 대비. 갈등은 주황에서 시그널 레드로 점점 진해짐</div>
+      <div class="zl" data-in><b>조명</b>창문에서 새어 나오는 빛으로 세대별 분위기와 감정 강조</div>
+      <div class="zl" data-in><b>스타일</b>단순화된 공간과 인물 실루엣</div>
+      <div class="zl" data-in><b>변화</b>갈등이 고조될수록 어두운 블루와 붉은 조명, 마지막은 붉게 켜지는 창문</div>
+    </div>
+  </div>
+  <div class="mg">
+    <div class="ic" data-in><img data-src="img/v2/mood4.jpg"></div><div class="ic" data-in><img data-src="img/v2/mood5.jpg"></div>
+    <div class="ic" data-in><img data-src="img/v2/mood6.jpg"></div><div class="ic" data-in><img data-src="img/v2/mood7.jpg"></div>
+    <div class="ic" data-in><img data-src="img/v2/mood8.jpg"></div><div class="ic" data-in><img data-src="img/v2/mood9.jpg"></div>
+  </div>
+  <style>
+  .mbl{position:absolute;left:96px;width:620px;top:130px;bottom:96px;display:flex;flex-direction:column;justify-content:center}
+  .mbl .h-m{margin:22px 0 30px}
+  .mbl .sw{margin-bottom:34px}
+  .mbz .zl{padding:18px 0;font-size:25px;line-height:1.5}
+  .mbz .zl b{display:block;margin-bottom:4px}
+  .sw i{display:inline-block;width:48px;height:48px;border-radius:50%;margin-right:12px;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+  .mg{position:absolute;left:780px;right:96px;top:130px;bottom:96px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:18px}.mg .ic{position:relative}
+  </style></section>
+
+<!-- 12 제작 과정 -->
+<section class="slide" data-nav="03">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>03 · 제작 과정</div>
+  <div class="flow" style="position:absolute;left:96px;right:96px;top:210px" data-in>
+    <span>무드보드 통일</span><span>키프레임 제작</span><span>영상 생성</span><span>검수·보정</span><span>편집</span>
+  </div>
+  <div style="position:absolute;left:96px;top:340px;width:760px" data-in>
+    <table>
+      <tr><th></th><th>씬 1~8</th><th>씬 9~16</th></tr>
+      <tr><td>담당</td><td>나지은</td><td>이지애</td></tr>
+      <tr><td>이미지</td><td>GPT Image 2.6</td><td>GPT Image pro</td></tr>
+      <tr><td>영상</td><td>Higgsfield MAGI-2</td><td>미니맥스 H3</td></tr>
+    </table>
+  </div>
+  <div class="h-m" style="position:absolute;left:940px;top:350px;width:780px;font-size:44px" data-in>앞 장면의 <span class="r" style="font-weight:400">마지막 프레임</span>을<br>다음 장면의 <span style="color:var(--teal);font-weight:400">첫 프레임</span>으로 사용해<br><span class="g">끊김 없이 연결</span></div>
+  <style>.flow{display:flex;gap:0}.flow span{flex:1;font-size:27px;padding:22px 0 22px 26px;background:#dedcd6;margin-right:10px;border-radius:16px;position:relative;font-weight:500}
+  .flow span:after{content:"→";position:absolute;right:20px;color:var(--mute)}.flow span:last-child:after{content:""}
+  .flow span:last-child{background:var(--ink);color:#fff}
+  </style>
+  <div class="ef" data-in>
+    <div class="ic"><img data-src="img/kf10.jpg"><div class="cap">씬 10 · 엔드 프레임</div></div>
+    <i>=</i>
+    <div class="ic"><img data-src="img/kf11.jpg"><div class="cap">씬 11 · 스타트 프레임</div></div>
+  </div>
+  <style>.ef{position:absolute;left:940px;right:96px;top:600px;display:flex;align-items:center;gap:20px}.ef .ic{position:relative;flex:1;height:230px}.ef i{font-style:normal;font-size:40px;color:var(--red)}</style>
+</section>
+
+<!-- 13 연출 포인트 -->
+<section class="slide" data-nav="03">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>03 · 연출 포인트</div>
+  <div class="pts" style="position:absolute;left:96px;top:210px;width:700px">
+    <div class="pt" data-k="0" data-in><span>01</span><div><b>벽면 구조와 맞물리는 구도</b><p>기둥 앞면에는 창·현관·문, 옆면에는 그 깊이를 배치</p></div></div>
+    <div class="pt" data-k="1" data-in><span>02</span><div><b>캐릭터 일관성</b><p>캐릭터 시트 제작, 두 인물 모두 검은 실루엣으로 통일</p></div></div>
+    <div class="pt" data-k="2" data-in><span>03</span><div><b>소리의 시각화</b><p>발을 구를 때마다 원형 파동, 천장 전등이 흔들림</p></div></div>
+    <div class="pt" data-k="3" data-in><span>04</span><div><b>점진적 변화</b><p>윗층 1.2배 → 중간 단계 → 거인 / 아랫층 힐끗 봄 → 귀 막음 → 웅크림</p></div></div>
+    <div class="pt" data-k="4" data-in><span>05</span><div><b>명도 대비</b><p>배경 명도는 높이고 실루엣은 어둡게 유지</p></div></div>
+  </div>
+  <div class="panel ptp" data-in>
+    <div class="ptimg"><img data-src="img/v2/s1.jpg"><img data-src="img/v2/char.jpg"><img data-src="img/v2/wave.jpg"><img data-src="img/v2/s6.jpg"><img data-src="img/v2/ext_red.jpg"></div>
+  </div>
+  <style>.pt{display:flex;gap:26px;padding:16px 20px;border-radius:18px;cursor:pointer;transition:background .3s}.pt span{font-size:18px;font-weight:700;color:var(--mute);padding-top:6px}
+  .pt b{display:block;font-size:32px;font-weight:500;letter-spacing:-.02em}.pt p{font-size:24px;color:var(--soft);margin-top:6px;line-height:1.5}
+  .pt.on{background:#dedcd6}.pt.on span{color:var(--red)}
+  .pt{position:relative;overflow:hidden}.pt::after{content:'';position:absolute;left:20px;right:20px;bottom:0;height:2px;background:var(--red);opacity:.55;transform:scaleX(0);transform-origin:left}
+  .pt.on::after{animation:ptbar 3.6s linear forwards}.ptuser .pt.on::after{animation:none;transform:scaleX(0)}
+  @keyframes ptbar{to{transform:scaleX(1)}}
+  .ptp{left:860px;right:56px;top:50%;margin-top:-229px;aspect-ratio:1920/1006;height:auto}
+  .ptimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .6s,transform .9s}
+  .ptimg img.on{opacity:1;transform:none}</style>
+</section>
+
+<!-- 14 문제와 해결 -->
+<section class="slide qa" data-nav="03">
+  <div class="kick" style="position:absolute;left:96px;top:150px" data-in><i></i>03 · 문제와 해결</div>
+  <div class="hero">
+    <div class="msg q big" style="--d:.3s"><span class="lb">문제</span><p>AI 영상 모델이 공간이 변하는 장면에서<br>집과 인물을 변형시킴</p></div>
+    <div class="msg a big" style="--d:.9s"><span class="lb">해결</span><p><span class="ty"><i></i><i></i><i></i></span><span class="tx">인물 동작은 <b>AI</b>가 만들고,<br>공간 변화는 <b>직접 합성</b></span></p></div>
+  </div>
+  <div class="cols">
+    <div class="card" style="--d:1.7s"><div class="no">01</div>
+      <div class="msg q" style="--d:1.8s"><p>기둥 위치가 실제 벽 구역과 어긋남</p></div>
+      <div class="msg a" style="--d:2.1s"><p><span class="ty"><i></i><i></i><i></i></span><span class="tx">구역별로 잘라 경계를 픽셀 단위로 맞춤</span></p></div>
+    </div>
+    <div class="card" style="--d:2.3s"><div class="no">02</div>
+      <div class="msg q" style="--d:2.4s"><p>16:9만 출력, 벽 비율(1.9:1)과 다름</p></div>
+      <div class="msg a" style="--d:2.7s"><p><span class="ty"><i></i><i></i><i></i></span><span class="tx">위아래 여백을 붙여 생성한 뒤 잘라 2048×1072로 맞춤</span></p></div>
+    </div>
+    <div class="card" style="--d:2.9s"><div class="no">03</div>
+      <div class="msg q" style="--d:3.0s"><p>창문 여러 개가 동시에 켜짐</p></div>
+      <div class="msg a" style="--d:3.3s"><p><span class="ty"><i></i><i></i><i></i></span><span class="tx">한 번에 하나의 창문만 점등하도록 프롬프트 강조</span></p></div>
+    </div>
+    <div class="card" style="--d:3.5s"><div class="no">04</div>
+      <div class="msg q" style="--d:3.6s"><p>생성된 소리가 작음</p></div>
+      <div class="msg a" style="--d:3.9s"><p><span class="ty"><i></i><i></i><i></i></span><span class="tx">장면마다 음량 정규화 (-14~-16 LUFS)</span></p></div>
+    </div>
+  </div>
+  <style>
+  .qa .hero{position:absolute;left:96px;right:96px;top:200px;display:flex;justify-content:space-between;align-items:flex-start;padding:30px 40px 34px;background:rgba(255,255,255,.42);border-radius:30px}
+  .qa .hero .msg.a{margin-top:58px}
+  .qa .cols{position:absolute;left:96px;right:96px;top:502px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;align-items:stretch}
+  .qa .card{min-width:0;display:flex;flex-direction:column;gap:12px;padding:24px 24px 28px;background:rgba(255,255,255,.42);border-radius:26px;opacity:0;transform:translateY(12px)}
+  .qa .no{font-size:16px;font-weight:600;letter-spacing:.12em;color:var(--mute);margin:0 0 4px 6px}
+  .qa .msg{display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(12px)}
+  .qa .msg.q{align-self:flex-start;align-items:flex-start}.qa .msg.a{align-self:flex-end;align-items:flex-end}
+  .qa .card .msg{align-self:stretch}.qa .card .msg p{max-width:88%}
+  .qa .msg p{margin:0;font-size:25px;line-height:1.45;padding:15px 22px;border-radius:22px;max-width:88%;word-break:keep-all}
+  .qa .msg.q p{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04);color:var(--ink);border-bottom-left-radius:6px}
+  .qa .msg.a p{background:#2f6f77;color:#fff;border-bottom-right-radius:6px}
+  .qa .msg.big p{font-size:32px;font-weight:400;line-height:1.42;padding:18px 32px;border-radius:30px;max-width:none}
+  .qa .msg.q.big p{border-bottom-left-radius:8px}.qa .msg.a.big p{border-bottom-right-radius:8px}
+  .qa .msg.big b{font-weight:600;color:#ffd08a}
+  .qa .lb{font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--mute);padding:0 10px}
+  .qa .msg.a .lb{color:#2f6f77}
+  .qa .ty{display:inline-flex;padding:6px 2px}
+  .qa .ty i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin:0 3px;animation:tyb 1s infinite}
+  .qa .ty i:nth-child(2){animation-delay:.15s}.qa .ty i:nth-child(3){animation-delay:.3s}
+  @keyframes tyb{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .qa .tx{display:none}.qa .msg.done .ty{display:none}.qa .msg.done .tx{display:inline}
+  .slide.qa.on .msg,.slide.qa.on .card{animation:pop .5s cubic-bezier(.2,.8,.3,1) var(--d) forwards}
+  @keyframes pop{to{opacity:1;transform:none}}
+  </style>
+</section>
+<!-- 15 완성 영상 -->
+<section class="slide dark" data-nav="04" style="background:#0f1116">
+  <div class="kick" style="position:absolute;left:96px;top:130px;color:#7d8590"><i></i>04 · 완성 영상</div>
+  <div class="vbox" style="position:absolute;left:96px;right:96px;top:190px;bottom:70px">
+    <video id="final" controls playsinline preload="none"></video>
+    <div class="vph"><div><b>완성 영상</b><span>최종 통합본 · 씬 1~16</span></div></div>
+  </div>
+  <style>.vbox{border-radius:24px;overflow:hidden;background:#000}.vbox video{width:100%;height:100%;object-fit:contain;display:none}
+  .vbox.has video{display:block}.vbox.has .vph{display:none}
+  .vph{position:absolute;inset:0}.vph img{width:100%;height:100%;object-fit:cover;opacity:.45}
+  .vph div{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff}
+  .vph b{display:block;font-size:64px;font-weight:300;letter-spacing:-.03em}.vph span{font-size:20px;color:#c3c8cf}</style>
+</section>
+
+<!-- 16 Making Film -->
+<section class="slide dark" data-nav="04" style="background:#0f1116">
+  <div class="kick" style="position:absolute;left:96px;top:130px;color:#7d8590"><i></i>04 · Making Film</div>
+  <div class="vbox" style="position:absolute;left:96px;right:96px;top:190px;bottom:70px">
+    <video id="making" controls playsinline preload="none"></video>
+    <div class="vph"><div><b>Making Film</b><span>제작 과정 영상</span></div></div>
+  </div>
+</section>
+
+<!-- 17 마무리 -->
+<section class="slide" data-nav="04">
+  <p class="body" style="position:absolute;left:0;right:0;top:150px;margin:auto;width:1180px;text-align:center;font-size:23px;color:var(--soft)" data-in>
+    하나의 아파트에서 발생한 층간소음 갈등을 각 세대의 시점으로 보여주고, 마지막에는 아파트 전체로 시선을 확장해 소음의 가해자와 피해자가 서로 분리된 존재가 아니라 누구나 서로에게 영향을 줄 수 있다는 메시지를 전달한다.
+  </p>
+  <div class="h-xl" style="position:absolute;left:0;right:0;top:360px;text-align:center;font-size:124px" data-in>나 역시 <span class="g">누군가에게</span><br><span class="r" style="font-weight:500">소음</span>이 될 수 있다.</div>
+  <p class="body" style="position:absolute;left:0;right:0;top:700px;text-align:center;font-size:27px;color:var(--soft)" data-in>나 또한 소음의 원인이 될 수 있다는 점을 인식하도록 유도 — 일방적인 비난보다 이해와 배려의 태도</p>
+</section>
+
+<!-- 18 감사합니다 -->
+<section class="slide cover" data-nav="04">
+  <h1 class="h-xl" style="position:absolute;left:0;right:0;top:300px;text-align:center;font-size:150px" data-in>감사합니다</h1>
+  <div class="team" style="top:540px" data-in><b>뉴미디어표현기법</b><span>나지은 · 서영서 · 심효원 · 이지애 · 허웅현</span></div>
+  <div class="wave" data-in></div>
+</section>
+
+<!-- A1 -->
+<section class="slide ap" data-nav="부록">
+  <div class="kick" style="position:absolute;left:96px;top:130px"><i></i>부록 A1 · 장면별 제작 — 씬 1~8</div>
+  <div style="position:absolute;left:96px;right:96px;top:180px"><table>
+    <tr><th>장면</th><th>연출 내용</th><th>제작 방법</th><th>길이</th></tr>
+    <tr><td>1</td><td>불 꺼진 아파트, 인물이 현관으로 들어감</td><td>외관 이미지를 밤 버전으로 편집, 인물 합성 후 영상 생성</td><td>6초</td></tr>
+    <tr><td>2</td><td>카메라가 위로 올라가며 집에 하나둘 불이 켜짐</td><td>불 켜진 판과 꺼진 판을 창문 단위로 합성해 중간 키프레임 제작</td><td>10초</td></tr>
+    <tr><td>3</td><td>모든 집에 불이 켜지고 가족들이 각자 일상을 보냄</td><td>새 가족 구성으로 위층 외관을 다시 그림</td><td>15초</td></tr>
+    <tr><td>4</td><td>윗층 남자가 걸을 때마다 파동이 방 밖으로 퍼짐</td><td>실내 무드보드를 시작 프레임으로, 인물을 검은 실루엣으로 바꿔 생성</td><td>10초</td></tr>
+    <tr><td>5</td><td>윗층이 조금씩 커지며 내려오고, 아랫층 남자가 점점 신경 쓰임</td><td>끝 프레임은 윗층 영역만 1.2배 확대·하강시켜 직접 제작</td><td>10초</td></tr>
+    <tr><td>6</td><td>윗층 남자가 거인이 되어 양쪽 벽에서 발을 구름</td><td>중간 단계 키프레임을 추가해 5초 + 5초로 나눠 생성</td><td>6.3초</td></tr>
+    <tr><td>7</td><td>아랫층 남자가 벌떡 일어나는 순간 아랫층이 커지고, 기둥 문으로 나감</td><td>인물 동작만 AI로 생성하고, 아랫층 상승은 직접 합성</td><td>7.1초</td></tr>
+    <tr><td>8</td><td>아랫층은 거꾸로, 윗층은 그대로. 왼쪽으로 나가 윗층 오른쪽으로 들어옴</td><td>다리 높이 클로즈업 방을 만들어 아랫층은 상하 반전 합성</td><td>이미지 2장</td></tr>
+  </table></div>
+</section>
+
+<!-- A2 -->
+<section class="slide ap" data-nav="부록">
+  <div class="kick" style="position:absolute;left:96px;top:130px"><i></i>부록 A2 · 장면별 제작 — 씬 9~16</div>
+  <div style="position:absolute;left:96px;right:96px;top:180px"><table>
+    <tr><th>장면</th><th>연출 내용</th><th>제작 방법</th><th>길이</th></tr>
+    <tr><td>9</td><td>아랫층과 위층이 화면 밖으로 이동</td><td>위층·아래층 이미지에 캐릭터 시트 속 인물을 합성</td><td>6초</td></tr>
+    <tr><td>10</td><td>위층 집주인이 문을 쾅 닫고 들어감</td><td>배경 이미지에 포스트잇 이미지를 합성해 스타트·엔드 프레임으로 설정</td><td>10초</td></tr>
+    <tr><td>11</td><td>메모지가 우수수 떨어짐</td><td>씬 10의 엔드 프레임을 스타트 프레임으로 설정</td><td>15초</td></tr>
+    <tr><td>12</td><td>기둥에 아래층이 투사되며 층간소음에 고통받는 모습</td><td>무드보드를 바탕으로 기둥에 맞게 비율을 수정하여 영상화</td><td>10초</td></tr>
+    <tr><td>13</td><td>기둥에 아파트 외벽 창문이 하나 보임</td><td>씬 14의 외벽 이미지를 먼저 만든 뒤 기둥만 보이도록 잘라서 사용</td><td>10초</td></tr>
+    <tr><td>14</td><td>기둥에 창문이 여러 개 나타남</td><td>초반 씬 이미지를 레퍼런스로 시간대를 밤으로 변경</td><td>10초</td></tr>
+    <tr><td>15</td><td>창문이 점점 더 많이 나타남</td><td>창문이 없는 이미지와 있는 이미지를 스타트·엔드 프레임으로 제작</td><td>7.1초</td></tr>
+    <tr><td>16</td><td>창문에 붉은 조명이 켜지며 입주민들의 실루엣이 나타남</td><td>불이 꺼진 이미지와 켜진 이미지를 스타트·엔드 프레임으로 제작</td><td>5초</td></tr>
+  </table></div>
+</section>
+
+<!-- A3 -->
+<section class="slide ap" data-nav="부록">
+  <div class="kick" style="position:absolute;left:96px;top:130px"><i></i>부록 A3 · 문제와 해결 — 씬 1~8</div>
+  <div style="position:absolute;left:96px;right:96px;top:180px"><table>
+    <tr><th>장면</th><th>문제</th><th>해결</th></tr>
+    <tr><td>1</td><td>인물이 색 있는 모습이고 현관 앞에서 등장</td><td>검은 실루엣으로 바꾸고 화면 왼쪽에서 걸어오는 시작 프레임 재제작</td></tr>
+    <tr><td>2~3</td><td>불이 켜질 때 창문 외 부분까지 바뀔 위험</td><td>같은 구도의 판을 만들고 창문 영역만 합성</td></tr>
+    <tr><td>4~5</td><td>아랫층 남자의 눈이 하얗게 빛나 실루엣이 깨짐</td><td>눈 부분만 프레임마다 주변 색으로 메움</td></tr>
+    <tr><td>5</td><td>윗층 남자가 바닥이 아니라 창틀을 밟음</td><td>방 한가운데 바닥을 디디는 끝 프레임으로 재제작</td></tr>
+    <tr><td>6</td><td>0.5초 만에 거대한 다리로 바뀌어 부자연스러움</td><td>중간 단계 그림으로 5초 + 5초 나눠 점진적으로 커지게 함</td></tr>
+    <tr><td>6</td><td>중간 단계에서 왼쪽 방 가구가 사라짐</td><td>앞 장면 왼쪽 방을 같은 비율로 키워 합성</td></tr>
+    <tr><td>7</td><td>남자가 일어난 뒤 아랫층이 늦게 올라감</td><td>두 구간을 재타이밍해 동시에 일어나게 함</td></tr>
+    <tr><td>7</td><td>근육질 체형으로 바뀌고 집이 일그러짐</td><td>캐릭터 시트 기준으로 다시 그리고, 아랫층 상승은 한 덩어리로 직접 합성</td></tr>
+    <tr><td>7</td><td>문을 나갈 때 실루엣이 갈색으로 밝아짐</td><td>해당 구간을 잘라내고 0.16초 디졸브로 연결</td></tr>
+  </table></div>
+</section>
+
+<!-- A4 -->
+<section class="slide ap" data-nav="부록">
+  <div class="kick" style="position:absolute;left:96px;top:130px"><i></i>부록 A4 · 문제와 해결 — 씬 9~16</div>
+  <div style="position:absolute;left:96px;right:96px;top:180px"><table>
+    <tr><th>장면</th><th>문제</th><th>해결</th></tr>
+    <tr><td>9</td><td>AI로 거꾸로 뒤집힌 영상 제작이 어려움</td><td>영상을 만든 뒤 편집 단계에서 뒤집음</td></tr>
+    <tr><td>10</td><td>현관문 측면 구조와 인물 이동 방향을 이해 못 함</td><td>공간 이미지, 캐릭터 시트, 목표 자세를 각각 레퍼런스로 활용</td></tr>
+    <tr><td>11</td><td>포스트잇이 점진적으로 쌓이는 장면 필요</td><td>포스트잇 없는 이미지와 가득한 이미지를 각각 제작</td></tr>
+    <tr><td>12</td><td>전등만 흔들리면 소음의 영향이 약하게 느껴짐</td><td>조명 움직임이 인물과 공간 전체에 영향을 주도록 프롬프트 작성</td></tr>
+    <tr><td>13</td><td>창문 이미지가 기둥 비율과 맞지 않음</td><td>기둥 영역에 맞춘 별도의 창문 이미지 제작</td></tr>
+    <tr><td>14</td><td>창문의 개수와 배열이 임의로 변경됨</td><td>기존 아파트 이미지 기준으로 개수와 배치를 고정</td></tr>
+    <tr><td>15</td><td>여러 창문의 조명이 동시에 켜짐</td><td>한 번에 하나의 창문만 점등하도록 프롬프트 강조</td></tr>
+    <tr><td>16</td><td>종료 직전에 여러 창문이 동시에 켜짐</td><td>9.5초 이전에 점등을 완료하고 마지막 0.5초는 최종 이미지 유지</td></tr>
+  </table></div>
+</section>
+
+<canvas id="fx" width="1920" height="1080"></canvas>
+<div id="bar"><i></i></div>
+<div id="hint">← → 넘기기 · F 전체화면</div>
+</div>
+
+<script>
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;stage.style.transformOrigin='50% 50%';stage._s=s}
+addEventListener('resize',fit);fit();
+
+const slides=[...document.querySelectorAll('.slide')];
+const SEC=['01','02','03','04'],SECN={'01':'기획','02':'컨셉과 스토리','03':'제작 과정','04':'완성 영상'};
+const BODY=18;
+slides.forEach((s,i)=>{
+  const n=s.dataset.nav;const nav=document.createElement('div');nav.className='nav';
+  const mid=SEC.map(k=>`<span data-sec="${k}" class="${n===k?'cur':''}">${k} ${SECN[k]}</span>`).join('');
+  const pg=i<BODY?`${String(i+1).padStart(2,'0')} / ${BODY}`:`부록 A${i-BODY+1}`;
+  nav.innerHTML=`<div class="brand"><i></i>층간소음 프로젝션 맵핑</div><div class="mid">${i===0?'':mid}</div><div class="pg">${pg}<b>뉴미디어</b></div>`;
+  s.prepend(nav);
+  s.querySelectorAll('[data-in]').forEach((e,k)=>e.style.transitionDelay=(150+k*90)+'ms');
+});
+
+/* cover waveform */
+document.querySelectorAll('.wave').forEach(w=>{let h='';for(let i=0;i<120;i++){const c=Math.abs(i-60);const base=6+Math.random()*10;const spike=c<4?120-c*22:(c<10?40-c*2:0);const hit=c<4;h+=`<i class="${hit?'hit':''}" style="--h:${Math.max(4,base+spike)}px;--d:${(-Math.random()*2.4).toFixed(2)}s"></i>`}w.innerHTML=h});
+/* storyboard grid */
+const STG=n=>n<=3?['기','var(--amber)']:n<=6?['승','#e88a2c']:n<=12?['전','#e05a2a']:['결','var(--red)'];
+document.querySelector('.sbg').innerHTML=Array.from({length:16},(_,i)=>{const[t,c]=STG(i+1);return`<figure style="--c:${c}"><img data-src="img/sb${i+1}.jpg"><figcaption>#${i+1} · ${t}</figcaption></figure>`}).join('');
+
+
+/* scene carousels */
+const CARS=[
+  [['img/nj/f01.jpg','SCENE 01 · CUT 01'],['img/nj/f03.jpg','SCENE 01 · CUT 02'],['img/nj/f06.jpg','SCENE 01 · CUT 03'],['img/nj/f07.jpg','SCENE 02 · CUT 04'],['img/nj/f11.jpg','SCENE 02 · CUT 05'],['img/nj/f19.jpg','SCENE 02 · CUT 06']],
+  [['img/v2/inv.jpg','SCENE 03'],['img/v2/s8.jpg','SCENE 03'],['img/kf12.jpg','SCENE 03'],['img/kf13.jpg','SCENE 04'],['img/kf14.jpg','SCENE 04'],['img/kf15.jpg','SCENE 04']]
+];
+document.querySelectorAll('.car').forEach((c,ci)=>{
+  const list=CARS[ci];const tr=c.querySelector('.track');
+  tr.innerHTML=list.map(x=>`<div class="ic"><img data-src="${x[0]}"></div>`).join('');
+  c.querySelector('.dots').innerHTML=list.map(()=>'<i></i>').join('');
+  c._i=0;
+  c.set=i=>{c._i=(i+list.length)%list.length;const cards=[...tr.children];cards.forEach((e,k)=>e.classList.toggle('cur',k===c._i));
+    tr.style.transform=`translateX(${-c._i*902}px)`;
+    [...c.querySelectorAll('.dots i')].forEach((e,k)=>e.classList.toggle('cur',k===c._i));
+    c.querySelector('.ct').innerHTML=`${list[c._i][1]}<small>${c._i+1} / ${list.length}</small>`;};
+  c.hold=0;const user=i=>{c.hold=Date.now();c.set(i)};
+  [...tr.children].forEach((e,k)=>e.onclick=ev=>{ev.stopPropagation();const b=e.getBoundingClientRect();user(k!==c._i?k:(ev.clientX-b.left<b.width/3?c._i-1:c._i+1))});
+  c.querySelector('.pv').onclick=ev=>{ev.stopPropagation();user(c._i-1)};
+  c.querySelector('.nx').onclick=ev=>{ev.stopPropagation();user(c._i+1)};
+  [...c.querySelectorAll('.dots i')].forEach((e,k)=>e.onclick=ev=>{ev.stopPropagation();user(k)});
+  c.set(0);
+});
+
+/* space zones */
+const s6=slides[5];
+const GRP={'0':'w','3':'w','1':'p','2':'p'};
+const hot=(e0)=>s6.querySelectorAll('[data-z]').forEach(e=>{
+  if(!e0){e.classList.remove('hot');return}
+  const a=e0.dataset.z,b=e.dataset.z,fromList=e0.classList.contains('zl'),isList=e.classList.contains('zl');
+  e.classList.toggle('hot',(fromList||isList)?GRP[a]===GRP[b]:a===b)});
+const zEls=[...s6.querySelectorAll('.zone')];let zK=0,zT=0;const setZ=(k)=>{zK=k;hot(zEls[k])};
+s6.querySelectorAll('[data-z]').forEach(e=>{const t=()=>{zT=Date.now();hot(e);if(!e.classList.contains('zl'))zK=+e.dataset.z};e.onmouseenter=t;e.onmousemove=()=>{zT=Date.now()};e.onclick=ev=>{ev.stopPropagation();t()}});
+
+/* 연출 포인트 */
+const s13=[...slides].find(x=>x.querySelector('.pt')),pts=[...s13.querySelectorAll('.pt')],pis=[...s13.querySelectorAll('.ptimg img')];
+let ptK=0,ptT=0;const setPt=(k,user)=>{ptK=k;if(user)ptT=Date.now();s13.classList.toggle('ptuser',!!user);pts.forEach((p,i)=>{p.classList.remove('on');if(i===k){void p.offsetWidth;p.classList.add('on')}});pis.forEach((p,i)=>p.classList.toggle('on',i===k))};
+pts.forEach((p,i)=>{p.onmouseenter=()=>{if(i!==ptK||!s13.classList.contains('ptuser'))setPt(i,1);else ptT=Date.now()};p.onmousemove=()=>{ptT=Date.now()};p.onclick=ev=>{ev.stopPropagation();setPt(i,1)}});setPt(0);
+
+/* final video */
+document.querySelectorAll('.vbox video').forEach(fv=>fv.addEventListener('loadedmetadata',()=>fv.parentNode.classList.add('has')));
+
+/* navigation */
+let cur=0,timer=null;
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>{s.classList.toggle('on',i===n);s.classList.toggle('prev',i<n)});
+  if(n!==cur)document.querySelectorAll('.vbox video').forEach(v=>{if(!v.paused)v.pause()});
+  cur=n;
+  document.querySelector('#bar i').style.width=((n+1)/slides.length*100)+'%';
+  clearInterval(timer);
+  const s=slides[n];
+  if(s.querySelector('.car')){const c=s.querySelector('.car');c.set(0);timer=setInterval(()=>{if(Date.now()-c.hold>6000)c.set(c._i+1)},2600)}
+  s.querySelectorAll('[data-n]').forEach(e=>{const N=+e.dataset.n,isP=e.dataset.f==='p',t0=performance.now();const tick=now=>{const k=Math.min(1,(now-t0)/1400),v=N*(1-Math.pow(1-k,3));e.textContent=isP?v.toFixed(1):Math.round(v).toLocaleString('ko-KR');if(k<1&&cur===n)requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+  s.querySelectorAll('.qa .msg.a, .msg.a').forEach(m=>{m.classList.remove('done');if(s.classList.contains('qa'))setTimeout(()=>{if(cur===n)m.classList.add('done')},(parseFloat(m.style.getPropertyValue('--d'))+.8)*1000)});
+  if(s===s6){setZ(0);let last=Date.now(),held=false;timer=setInterval(()=>{const now=Date.now();if(now-zT<3500){held=true;last=now;return}if(held){held=false;setZ(zK);last=now;return}if(now-last>=2800){setZ((zK+1)%4);last=now}},200)}
+  if(s===s13){setPt(0);let last=Date.now();timer=setInterval(()=>{const now=Date.now();if(now-ptT<3500){last=now;return}if(s13.classList.contains('ptuser')){s13.classList.remove('ptuser');setPt(ptK);last=now;return}if(now-last>=3600){setPt((ptK+1)%pts.length);last=now}},200)}
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(BODY-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+let wl=0;addEventListener('wheel',e=>{if(Date.now()<wl)return;wl=Date.now()+900;go(cur+(e.deltaY>0?1:-1))},{passive:true});
+
+/* click = sound ripple */
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let rs=[];
+const COL=()=>['#f2a93b','#e88a2c','#e05a2a','#e3342b'][Math.min(3,Math.floor(cur/4))];
+stage.addEventListener('mousemove',e=>{const r=stage.getBoundingClientRect();slides[cur].classList.toggle('lhalf',(e.clientX-r.left)/stage._s<960)});
+const FIRST={};slides.forEach((s,i)=>{const n=s.dataset.nav;if(n&&!(n in FIRST))FIRST[n]=i});
+stage.addEventListener('click',e=>{
+  const sec=e.target.closest('[data-sec]');
+  if(sec){go(FIRST[sec.dataset.sec]);return}
+  if(e.target.closest('.nav .brand')){go(0);return}
+  if(e.target.closest('video,.pt,.zbar,.zleg,.zone,.car .ic,.car .ab,.dots,.nav,a,button')) return;
+  const r=stage.getBoundingClientRect(),s=stage._s,x=(e.clientX-r.left)/s,y=(e.clientY-r.top)/s;
+  for(let i=0;i<3;i++)rs.push({x,y,t:-i*9,c:COL()});
+  go(cur+(x>960?1:-1));
+});
+(function loop(){cx.clearRect(0,0,1920,1080);rs=rs.filter(o=>o.t<90);
+  for(const o of rs){o.t++;if(o.t<0)continue;const p=o.t/90;cx.strokeStyle=o.c;cx.globalAlpha=(1-p)*.7;cx.lineWidth=2.5*(1-p)+.5;cx.beginPath();cx.arc(o.x,o.y,10+p*260,0,7);cx.stroke()}
+  cx.globalAlpha=1;requestAnimationFrame(loop)})();
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+<script>addEventListener('load',()=>{document.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src})})</script>
+</body>
+</html>
